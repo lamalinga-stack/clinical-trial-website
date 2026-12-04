@@ -36,12 +36,16 @@
     const country = document.querySelector('#country-select')?.value?.trim();
     if (country) {
       params.set('query.locn', `"${country}"`);
-      const term = params.get('query.term') || '*';
+      const term = params.get('query.term') || '';
       const escapedCountry = country.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const withoutCountry = term.replace(new RegExp(`\\s+AND\\s+${escapedCountry}$`, 'i'), '').trim();
-      params.set('query.term', withoutCountry || '*');
+      if (withoutCountry && withoutCountry !== '*') params.set('query.term', withoutCountry);
+      else params.delete('query.term');
     } else {
       params.set('query.locn', africanLocationQuery);
+      // ClinicalTrials.gov does not treat '*' as a match-all term. Omitting the
+      // term lets the location and recruiting-status filters return matching studies.
+      if (params.get('query.term') === '*') params.delete('query.term');
     }
 
     const url = requestUrl.toString();
